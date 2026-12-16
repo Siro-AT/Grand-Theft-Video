@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Studio 8501 GLB</title>
+<script type="module">
+import * as T from "three"
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
+import {studio} from '../studio'
+import {lighting} from '../lighting'
+const scene=new T.Scene()
+const {target,camera}=studio(scene)
+target.name="Cine 85"
+camera.name="Rig"
+lighting(scene,{})
+scene.traverse(o=>{
+ if(o.isLight)o.visible=false
+ if(!o.isMesh)return
+ const m=o.material
+ if(!m.depthWrite||!m.colorWrite)o.visible=false
+ if(m.bumpMap)m.name="Oak"
+ if(m.isMeshBasicMaterial)m.name=m.map?"Display":"Lamp"
+ if(o.position.x===4.06)o.visible=false
+ if(m.isMeshBasicMaterial&&m.color.r>2&&m.map)o.visible=false
+})
+const data=await new GLTFExporter().parseAsync(scene,{binary:true})
+let a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([data]))
+a.download='layout.glb'
+a.textContent='Download layout.glb'
+document.body.append(a)
+</script>
